@@ -5,6 +5,7 @@ import { useQuasar } from 'quasar'
 import { useRoute } from 'vue-router'
 import { useSettingsStore, LOCALE_OPTIONS } from '@/stores/settings-store'
 import logo from '@/assets/logo.svg'
+import { FEATURES } from '@/config'
 
 const { t } = useI18n()
 const $q = useQuasar()
@@ -27,7 +28,13 @@ const navGroups = [
   {
     id: 'live',
     items: [
-      { to: '/doctor', label: 'nav.doctor', icon: 'sym_r_event_available', accent: true },
+      {
+        to: '/doctor',
+        label: 'nav.doctor',
+        icon: 'sym_r_event_available',
+        accent: true,
+        feature: 'doctor',
+      },
       { to: '/health', label: 'nav.health', icon: 'sym_r_healing' },
       { to: '/map', label: 'nav.map', icon: 'sym_r_map' },
       { to: '/festivals', label: 'nav.festivals', icon: 'sym_r_calendar_month' },
@@ -36,7 +43,10 @@ const navGroups = [
   },
   {
     id: 'app',
-    items: [{ to: '/about', label: 'nav.about', icon: 'sym_r_info' }],
+    items: [
+      { to: '/about', label: 'nav.about', icon: 'sym_r_info' },
+      { to: '/privacy', label: 'nav.privacy', icon: 'sym_r_shield_lock' },
+    ],
   },
 ]
 
@@ -44,12 +54,23 @@ const navGroups = [
 const bottomItems = [
   { to: '/', label: 'nav.home', icon: 'sym_r_home' },
   { to: '/ideas', label: 'nav.ideasShort', icon: 'sym_r_emoji_objects' },
-  { to: '/doctor', label: 'nav.doctorShort', icon: 'sym_r_event_available', accent: true },
+  {
+    to: '/doctor',
+    label: 'nav.doctorShort',
+    icon: 'sym_r_event_available',
+    accent: true,
+    feature: 'doctor',
+  },
   { to: '/map', label: 'nav.map', icon: 'sym_r_map' },
   { to: '/health', label: 'nav.health', icon: 'sym_r_healing' },
 ]
 
-const bottomPaths = bottomItems.map((i) => i.to)
+// items tied to a switched-off feature (src/config.js) are left out
+const enabled = (item) => !item.feature || FEATURES[item.feature]
+navGroups.forEach((g) => (g.items = g.items.filter(enabled)))
+const bottomNav = bottomItems.filter(enabled)
+
+const bottomPaths = bottomNav.map((i) => i.to)
 const moreActive = computed(() => !bottomPaths.includes(route.path))
 
 const currentLocale = computed(
@@ -69,21 +90,22 @@ const themeLabel = computed(() =>
   <q-layout view="lHh Lpr lFf">
     <q-header class="app-header">
       <q-toolbar class="app-toolbar">
-        <div
+        <button
           v-if="!drawerOpen"
-          clickable
+          type="button"
           class="brand"
-          :aria-label="t('nav.home')"
+          :aria-label="t('nav.openMenu')"
+          :aria-expanded="drawerOpen"
           @click="drawerOpen = true"
         >
           <img :src="logo" alt="" class="brand-logo" width="38" height="38" />
           <span class="brand-name">{{ t('appName') }}</span>
-        </div>
+        </button>
 
         <q-space />
 
         <q-btn
-          v-if="!isMobile && route.path !== '/doctor'"
+          v-if="FEATURES.doctor && !isMobile && route.path !== '/doctor'"
           unelevated
           no-caps
           rounded
@@ -150,7 +172,7 @@ const themeLabel = computed(() =>
             round
             dense
             class="tool-btn tool-btn-close"
-            icon="close"
+            icon="sym_r_close"
             :aria-label="t('nav.openMenu')"
             @click="drawerOpen = false"
           />
@@ -186,9 +208,13 @@ const themeLabel = computed(() =>
     </q-drawer>
 
     <q-footer v-if="isMobile" class="app-footer">
-      <nav class="bottom-nav" :aria-label="t('nav.menu')">
+      <nav
+        class="bottom-nav"
+        :style="{ '--cols': bottomNav.length + 1 }"
+        :aria-label="t('nav.menu')"
+      >
         <router-link
-          v-for="item in bottomItems"
+          v-for="item in bottomNav"
           :key="item.to"
           :to="item.to"
           class="bottom-link"
@@ -237,6 +263,12 @@ const themeLabel = computed(() =>
 }
 
 .brand {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -337,7 +369,8 @@ body.body--dark .drawer-item--active {
 
 .bottom-nav {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  // one column per destination plus the More button
+  grid-template-columns: repeat(var(--cols, 5), 1fr);
   height: 62px;
 }
 

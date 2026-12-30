@@ -1,8 +1,10 @@
 // Short sayings by Rudolf Steiner (1861–1925, public domain) in the original German.
 // Translations into the current language: i18n quotes.<id>
+// `attributed`: widely quoted as Steiner's, but not found in his published works.
 export const QUOTES = [
   {
     id: 'education',
+    attributed: true,
     de: 'Das Kind in Ehrfurcht empfangen, in Liebe erziehen, in Freiheit entlassen.',
   },
   {

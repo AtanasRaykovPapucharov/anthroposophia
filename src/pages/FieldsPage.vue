@@ -59,7 +59,7 @@ function toggle(id) {
             </span>
             <span class="field-since">{{ t('fields.since', { year: f.since }) }}</span>
             <q-icon
-              :name="open.has(f.id) ? 'sym_r_expand_less' : 'sym_r_expand_more'"
+              :name="open.has(f.id) ? 'sym_r_keyboard_arrow_up' : 'sym_r_keyboard_arrow_down'"
               class="field-chevron"
               size="24px"
             />

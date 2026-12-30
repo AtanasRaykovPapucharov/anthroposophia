@@ -11,6 +11,8 @@ import CallDialog from '@/components/CallDialog.vue'
 import { useChatStore } from '@/stores/chat-store'
 import { useDoctor } from '@/composables/useDoctor'
 import { useContent } from '@/composables/useContent'
+import { usePracticeKey } from '@/composables/usePracticeKey'
+import { formatFingerprint } from '@/services/cryptoService'
 
 const { t, locale } = useI18n()
 const { list } = useContent()
@@ -19,6 +21,13 @@ const $q = useQuasar()
 const route = useRoute()
 
 const contact = computed(() => doctor.value.contact)
+
+// end-to-end encryption with the practice's public key (see src/services/cryptoService.js)
+const practiceKey = usePracticeKey()
+const encrypted = ref('') // armored PGP message, set when the request is prepared
+const encrypting = ref(false)
+const isEncrypted = computed(() => !!encrypted.value)
+const keyFingerprint = computed(() => formatFingerprint(practiceKey.fingerprint.value))
 
 const regionNames = computed(() => {
   try {
@@ -85,6 +94,7 @@ async function joinGroup(id) {
 }
 
 onMounted(() => {
+  practiceKey.init()
   if (route.query.group) joinGroup(String(route.query.group))
 })
 
@@ -120,17 +130,30 @@ const message = computed(() => {
   return lines.filter((l) => l !== null).join('\n')
 })
 
-const subject = computed(() => `${t('doctor.form.subject')}: ${form.value.name.trim()}`)
+const subject = computed(() =>
+  isEncrypted.value
+    ? t('doctor.form.subjectEncrypted')
+    : `${t('doctor.form.subject')}: ${form.value.name.trim()}`,
+)
+
+// what actually leaves the device: the encrypted block when encryption is active
+const payload = computed(() => encrypted.value || message.value)
+
+// some mail apps cut off very long mailto links; then the body asks to paste the copied text
+const MAILTO_LIMIT = 1800
 
 const channels = computed(() => {
   const c = contact.value
-  const text = encodeURIComponent(message.value)
+  const text = encodeURIComponent(payload.value)
+  const mailBody =
+    text.length > MAILTO_LIMIT ? encodeURIComponent(t('doctor.form.pasteHint')) : text
   const out = []
   if (c.email)
     out.push({
       id: 'email',
       icon: 'sym_r_mail',
-      href: `mailto:${c.email}?subject=${encodeURIComponent(subject.value)}&body=${text}`,
+      href: `mailto:${c.email}?subject=${encodeURIComponent(subject.value)}&body=${mailBody}`,
+      beforeOpen: isEncrypted.value ? copySilently : null,
     })
   if (c.whatsapp)
     out.push({
@@ -146,7 +169,8 @@ const channels = computed(() => {
       href: `https://t.me/${c.telegram}`,
       beforeOpen: copyForTelegram,
     })
-  if (c.phone)
+  // an encrypted block is far too long for an SMS
+  if (c.phone && !isEncrypted.value)
     out.push({
       id: 'sms',
       icon: 'sym_r_sms',
@@ -162,6 +186,18 @@ async function prepare() {
     $q.notify({ message: t('doctor.form.consentRequired'), color: 'negative' })
     return
   }
+  encrypted.value = ''
+  if (practiceKey.status.value === 'ready') {
+    encrypting.value = true
+    try {
+      encrypted.value = await practiceKey.encrypt(message.value)
+    } catch {
+      $q.notify({ message: t('doctor.form.encryptFailed'), color: 'negative' })
+      encrypting.value = false
+      return
+    }
+    encrypting.value = false
+  }
   prepared.value = true
   await nextTick()
   document.getElementById('send-options')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -170,7 +206,7 @@ async function prepare() {
 // Telegram links cannot carry a text, so copy it first and tell the person to paste it
 async function copyForTelegram() {
   try {
-    await copyToClipboard(message.value)
+    await copyToClipboard(payload.value)
     $q.notify({
       message: t('doctor.form.telegramCopied'),
       icon: 'sym_r_content_paste',
@@ -182,9 +218,30 @@ async function copyForTelegram() {
   }
 }
 
+async function copySilently() {
+  try {
+    await copyToClipboard(payload.value)
+  } catch {
+    // ignore: the text can still be copied with the button
+  }
+}
+
+// the encrypted request as a .asc file, to attach to an e-mail
+function downloadEncrypted() {
+  const blob = new Blob([encrypted.value], { type: 'application/pgp-encrypted' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'request.asc'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 async function copyMessage() {
   try {
-    await copyToClipboard(message.value)
+    await copyToClipboard(payload.value)
     $q.notify({ message: t('doctor.form.copied'), icon: 'sym_r_check', color: 'positive' })
   } catch {
     $q.notify({ message: t('health.questions.copyFailed'), color: 'negative' })
@@ -196,6 +253,7 @@ watch(
   () => ({ ...form.value }),
   () => {
     if (prepared.value) prepared.value = false
+    encrypted.value = ''
   },
   { deep: true },
 )
@@ -370,6 +428,13 @@ const faq = ['bring', 'cost', 'cancel', 'privacy']
               >
                 t.me/{{ contact.telegram }}
               </a>
+            </dd>
+          </div>
+          <div v-if="practiceKey.status.value === 'ready'">
+            <dt><q-icon name="sym_r_key" /> {{ t('doctor.keyFingerprint') }}</dt>
+            <dd>
+              <code class="fp">{{ keyFingerprint }}</code>
+              <span class="small muted fp-note">{{ t('doctor.keyVerify') }}</span>
             </dd>
           </div>
           <div v-if="contact.phone">
@@ -572,9 +637,18 @@ const faq = ['bring', 'cost', 'cancel', 'privacy']
           />
 
           <q-checkbox v-model="form.consent" class="consent" :label="t('doctor.form.consent')" />
+          <router-link to="/privacy" class="privacy-link small">{{
+            t('privacy.title')
+          }}</router-link>
+
+          <p v-if="practiceKey.status.value === 'ready'" class="lock lock--on">
+            <q-icon name="sym_r_lock" size="22px" />
+            <span>{{ t('doctor.form.encryptedInfo') }}</span>
+          </p>
 
           <q-btn
             type="submit"
+            :loading="encrypting"
             unelevated
             no-caps
             size="lg"
@@ -586,6 +660,10 @@ const faq = ['bring', 'cost', 'cancel', 'privacy']
 
         <q-slide-transition>
           <div v-show="prepared" id="send-options" class="send" aria-live="polite">
+            <p v-if="isEncrypted" class="lock lock--on lock--big">
+              <q-icon name="sym_r_lock" size="24px" />
+              <span>{{ t('doctor.form.encryptedReady') }}</span>
+            </p>
             <h3>{{ t('doctor.form.sendVia') }}</h3>
             <div class="send-buttons">
               <q-btn
@@ -609,9 +687,22 @@ const faq = ['bring', 'cost', 'cancel', 'privacy']
                 class="ghost-btn"
                 @click="copyMessage"
               />
+              <q-btn
+                v-if="isEncrypted"
+                outline
+                no-caps
+                icon="sym_r_download"
+                :label="t('doctor.form.downloadAsc')"
+                class="ghost-btn"
+                @click="downloadEncrypted"
+              />
             </div>
             <p v-if="!channels.length" class="small muted">{{ t('doctor.form.noChannels') }}</p>
             <p class="send-note">{{ t('doctor.form.sentNote') }}</p>
+            <p v-if="isEncrypted" class="small muted">{{ t('doctor.form.encryptedNote') }}</p>
+            <p class="preview-label small">
+              {{ isEncrypted ? t('doctor.form.previewEncrypted') : t('doctor.form.preview') }}
+            </p>
             <pre class="preview">{{ message }}</pre>
           </div>
         </q-slide-transition>
@@ -625,7 +716,7 @@ const faq = ['bring', 'cost', 'cancel', 'privacy']
             v-for="f in faq"
             :key="f"
             :label="t(`doctor.faq.${f}.q`)"
-            expand-icon="sym_r_expand_more"
+            expand-icon="sym_r_keyboard_arrow_down"
             class="faq-item"
           >
             <p class="faq-a">{{ t(`doctor.faq.${f}.a`) }}</p>
@@ -1216,6 +1307,54 @@ const faq = ['bring', 'cost', 'cancel', 'privacy']
   margin: 0;
   line-height: 1.55;
   color: var(--app-muted);
+}
+
+.lock {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  line-height: 1.45;
+  max-width: 62ch;
+}
+
+.lock--on {
+  background: color-mix(in srgb, var(--q-positive) 13%, var(--app-surface));
+  border: 1px solid color-mix(in srgb, var(--q-positive) 45%, transparent);
+
+  .q-icon {
+    color: var(--q-positive);
+    flex: none;
+  }
+}
+
+.lock--big {
+  font-weight: 600;
+}
+
+.privacy-link {
+  margin: -8px 0 14px 34px;
+  display: inline-block;
+}
+
+.preview-label {
+  margin: 14px 0 6px;
+  font-weight: 600;
+}
+
+.fp {
+  display: block;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  word-spacing: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.fp-note {
+  display: block;
+  margin-top: 4px;
 }
 
 .safety-wrap {

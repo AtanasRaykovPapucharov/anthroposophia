@@ -1,12 +1,19 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import VeilBackdrop from '@/components/VeilBackdrop.vue'
-import DoctorFeature from '@/components/DoctorFeature.vue'
+import { FEATURES } from '@/config'
 import { QUOTES } from '@/data/quotes'
 import { FESTIVALS } from '@/data/festivals'
-import { nextOccurrence, daysUntil } from '@/composables/useFestivalDates'
+import { nextOccurrence, daysUntil, activeSeason } from '@/composables/useFestivalDates'
+import { upcomingEvents } from '@/data/events'
+import { useDateRange } from '@/composables/useDateRange'
 import logo from '@/assets/logo.svg'
+
+// loaded only when the doctor module is switched on (src/config.js)
+const DoctorFeature = FEATURES.doctor
+  ? defineAsyncComponent(() => import('@/components/DoctorFeature.vue'))
+  : null
 
 const { t, locale } = useI18n()
 
@@ -39,16 +46,37 @@ function nextQuote() {
   quoteIndex.value = (quoteIndex.value + 1) % QUOTES.length
 }
 
-// the next festival of the year, as a gentle reminder
+const dayMonth = computed(
+  () => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'long' }),
+)
+
+// the festival season going on now (Advent, Holy Nights) or else the next festival
 const upcoming = computed(() => {
+  const season = activeSeason()
+  if (season) {
+    const f = FESTIVALS.find((x) => x.id === season.id)
+    return {
+      ...f,
+      now: true,
+      when: t('home.nowUntil', { date: dayMonth.value.format(season.until) }),
+    }
+  }
   const list = FESTIVALS.map((f) => ({ ...f, date: nextOccurrence(f.id) }))
   list.sort((a, b) => a.date - b.date)
   const f = list[0]
-  return {
-    ...f,
-    days: daysUntil(f.date),
-    label: new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'long' }).format(f.date),
-  }
+  const days = daysUntil(f.date)
+  const rel =
+    days === 0 ? t('home.today') : days === 1 ? t('home.tomorrow') : t('home.inDays', { n: days })
+  return { ...f, now: false, when: `${dayMonth.value.format(f.date)}, ${rel}` }
+})
+
+const formatRange = useDateRange({ day: 'numeric', month: 'long' })
+
+// the next conference from data/events.js
+const nextEvent = computed(() => {
+  const e = upcomingEvents()[0]
+  if (!e) return null
+  return { ...e, when: formatRange(e.startDate, e.endDate) }
 })
 </script>
 
@@ -83,7 +111,7 @@ const upcoming = computed(() => {
     </section>
 
     <div class="page-wrap">
-      <DoctorFeature variant="home" />
+      <DoctorFeature v-if="FEATURES.doctor" variant="home" />
 
       <section aria-labelledby="paths-title">
         <h2 id="paths-title" class="section-title">{{ t('home.pathsTitle') }}</h2>
@@ -107,7 +135,9 @@ const upcoming = computed(() => {
         <blockquote>
           <p class="saying-text">{{ t(`quotes.${quote.id}`) }}</p>
           <p v-if="locale !== 'de'" class="saying-original" lang="de">{{ quote.de }}</p>
-          <footer class="saying-source">{{ t('home.sayingSource') }}</footer>
+          <footer class="saying-source">
+            {{ quote.attributed ? t('home.sayingAttributed') : t('home.sayingSource') }}
+          </footer>
         </blockquote>
         <q-btn
           flat
@@ -138,17 +168,31 @@ const upcoming = computed(() => {
       </section>
 
       <section class="split">
-        <router-link to="/festivals" class="festival-next" :style="{ '--tint': upcoming.color }">
-          <q-icon :name="upcoming.icon" size="34px" />
-          <div>
-            <div class="muted small">{{ t('home.nextFestival') }}</div>
-            <div class="festival-name">{{ t(`festivals.items.${upcoming.id}.title`) }}</div>
-            <div class="small">
-              {{ upcoming.label }},
-              {{ upcoming.days === 0 ? t('home.today') : t('home.inDays', { n: upcoming.days }) }}
+        <div class="cards">
+          <router-link to="/festivals" class="festival-next" :style="{ '--tint': upcoming.color }">
+            <q-icon :name="upcoming.icon" size="34px" />
+            <div>
+              <div class="muted small">
+                {{ upcoming.now ? t('home.nowFestival') : t('home.nextFestival') }}
+              </div>
+              <div class="festival-name">{{ t(`festivals.items.${upcoming.id}.title`) }}</div>
+              <div class="small">{{ upcoming.when }}</div>
             </div>
-          </div>
-        </router-link>
+          </router-link>
+
+          <router-link
+            v-if="nextEvent"
+            :to="{ path: '/festivals', hash: '#events' }"
+            class="festival-next event-next"
+          >
+            <q-icon name="sym_r_event" size="34px" />
+            <div>
+              <div class="muted small">{{ t('home.nextEvent') }}</div>
+              <div class="festival-name">{{ t(`events.items.${nextEvent.id}.title`) }}</div>
+              <div class="small">{{ nextEvent.when }}</div>
+            </div>
+          </router-link>
+        </div>
 
         <nav class="more" :aria-label="t('home.moreTitle')">
           <router-link v-for="m in more" :key="m.id" :to="m.to" class="more-link">
@@ -458,6 +502,15 @@ body.body--dark .path-icon {
     color: var(--tint);
     filter: brightness(0.8) saturate(1.4);
   }
+}
+
+.cards {
+  display: grid;
+  gap: 12px;
+}
+
+.event-next {
+  --tint: var(--c-teal);
 }
 
 .festival-name {

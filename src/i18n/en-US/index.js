@@ -10,9 +10,10 @@ export default {
     fields: 'Fields of practice',
     health: 'Health',
     map: 'Map',
-    festivals: 'Festivals',
+    festivals: 'Festivals & events',
     library: 'Library',
     about: 'About the app',
+    privacy: 'Privacy',
     doctor: 'Book with Dr Dokova',
     doctorShort: 'Book',
     more: 'More',
@@ -66,12 +67,17 @@ export default {
     ribbonMore: 'Read the full history',
     nextFestival: 'Next festival of the year',
     today: 'today',
+    tomorrow: 'tomorrow',
+    nowUntil: 'now, until {date}',
+    nowFestival: 'Now in the year',
+    nextEvent: 'Next conference',
+    sayingAttributed: 'attributed to Rudolf Steiner',
     inDays: 'in {n} days',
     moreTitle: 'More to explore',
     more: {
       history: "From Steiner's birth to a worldwide movement",
       fields: 'Education, medicine, farming, the arts and more',
-      festivals: 'The year as a living rhythm',
+      festivals: 'The year as a living rhythm, and conferences in 2027',
       library: 'Key books, trusted links and a glossary',
     },
   },
@@ -337,6 +343,14 @@ export default {
         title: 'A hundred years of Waldorf',
         text: 'The centenary is celebrated by more than a thousand Waldorf schools and almost two thousand kindergartens across the world.',
       },
+      biodynamics100: {
+        title: 'A hundred years of biodynamics',
+        text: 'The centenary of the Agriculture Course is celebrated worldwide, from Koberwitz to the Goetheanum. Biodynamic farms now work in more than 60 countries.',
+      },
+      steiner100: {
+        title: "Centenary of Steiner's death",
+        text: "Conferences and exhibitions around the world, including at the Goetheanum and Harvard University, mark a hundred years since Rudolf Steiner's death.",
+      },
     },
   },
 
@@ -350,7 +364,7 @@ export default {
       education: {
         title: 'Waldorf education',
         short: 'Schools for head, heart and hands',
-        text: 'Waldorf or Steiner schools follow the stages of child development. Young children learn through play and imitation; school children work in morning main-lesson blocks and learn languages, crafts, music, painting and eurythmy alongside academic subjects. Grades are often replaced by written reports, and one class teacher may accompany a class for several years. There are now more than a thousand schools and almost two thousand kindergartens in over seventy countries.',
+        text: 'Waldorf or Steiner schools follow the stages of child development. Young children learn through play and imitation; school children work in morning main-lesson blocks and learn languages, crafts, music, painting and eurythmy alongside academic subjects. Grades are often replaced by written reports, and one class teacher may accompany a class for several years. According to the Waldorf World List there are almost 1,100 schools in 64 countries and more than 1,800 kindergartens in over 70 countries.',
       },
       medicine: {
         title: 'Anthroposophic medicine',
@@ -563,6 +577,11 @@ export default {
     locateUnsupported: 'This device cannot share its location.',
     locateFailed: 'Your location could not be found. Allow location access and try again.',
     note: 'Positions are approximate and the list is a selection, not a complete directory. Please check opening times and visitor information on the official website before you travel.',
+    consent: {
+      title: 'Show the map?',
+      text: 'The map is loaded from OpenStreetMap, whose servers then receive your IP address. The list below works without the map.',
+      allow: 'Show the map',
+    },
     centers: {
       goetheanum:
         'World centre of the General Anthroposophical Society and the School of Spiritual Science, with a large stage and many conferences.',
@@ -617,6 +636,7 @@ export default {
     lead: 'In Waldorf schools and anthroposophical communities, the Christian festivals and the seasons are celebrated as a living rhythm of the year.',
     circleLabel: 'The year as a circle, with the festivals marked on it',
     circleHint: 'Select a festival on the circle. The line shows today.',
+    chooseYear: 'Choose the year',
     movable: 'date changes each year',
     customs: 'Customs:',
     listTitle: 'Dates in {year}',
@@ -840,6 +860,8 @@ export default {
     telegram: 'Telegram',
     website: 'Website',
     qualifications: 'Main qualifications',
+    keyFingerprint: 'Encryption key fingerprint',
+    keyVerify: 'Compare it with the fingerprint published on aetheomed.net.',
     method: {
       title: 'Method of work',
       suitable: 'Works best with',
@@ -919,6 +941,18 @@ export default {
       },
       copied: 'Request copied. Paste it into a message to the practice.',
       telegramCopied: 'The text is copied. Paste it into the Telegram chat that opens.',
+      subjectEncrypted: 'Encrypted appointment request',
+      pasteHint:
+        'The encrypted request has been copied. Please paste it here, or attach the downloaded request.asc file, and send the e-mail.',
+      encryptFailed: 'The request could not be encrypted. Please try again.',
+      encryptedInfo:
+        "Your request will be encrypted on this device with the practice's key. Only the practice can read it.",
+      encryptedReady: 'Encrypted. Only the practice can read this request.',
+      downloadAsc: 'Download encrypted file',
+      encryptedNote:
+        'The encrypted text is also copied, so you can paste it if your app does not show it.',
+      preview: 'Your request',
+      previewEncrypted: 'Your request (sent only in encrypted form)',
       sentNote:
         'Your app opens with the message ready. Press send there, and the practice will contact you to confirm.',
       noChannels:
@@ -1009,6 +1043,147 @@ export default {
       privacy: {
         q: 'What happens to my details?',
         a: 'The app does not save or send anything by itself. Your request is sent only through the e-mail or messaging app you choose, and only the practice receives it.',
+      },
+    },
+  },
+
+  events: {
+    title: 'Conferences and events',
+    lead: 'International meetings at the Goetheanum and elsewhere, as published by the organisers. Most are open to everyone; registration is usually required.',
+    empty: 'No upcoming events are listed at the moment.',
+    details: 'Programme and registration',
+    source:
+      'Dates as published by the organisers, checked on 30 December 2026. Please confirm on the official page before you travel.',
+    organisers: {
+      medical: 'Medical Section at the Goetheanum',
+      agriculture: 'Section for Agriculture',
+      performingArts: 'Section for the Performing Arts',
+      pedagogical: 'Pedagogical Section',
+      society: 'General Anthroposophical Society',
+      mathAstro: 'Mathematical-Astronomical Section',
+      havelhoehe: 'Gemeinschaftskrankenhaus Havelhöhe',
+      partner: 'Partner of the Medical Section',
+    },
+    places: {
+      goetheanum: 'Dornach, Switzerland',
+      havelhoehe: 'Berlin, Germany',
+      dornach: 'Dornach, Switzerland',
+      tba: 'venue to be announced',
+    },
+    items: {
+      artsTherapy2027: {
+        title: 'International Study Days for Anthroposophic Arts Therapies',
+        text: '“Wisdom of the Heart”: the 27th meeting of art therapists, on the maturing of the soul at the thresholds of life.',
+      },
+      agriStudyWeek2027: {
+        title: 'Intensive Study Week',
+        text: '“Consciously embracing Life”: a week of study and observation exercises that puts the human being at the centre of biodynamic farming.',
+      },
+      agriConference2027: {
+        title: 'Agriculture Conference',
+        text: '“Working with the Intelligence of Life”: biodynamic practice meets research on the soil and plant microbiome.',
+      },
+      eurythmy2027: {
+        title: 'International Eurythmy Conference',
+        text: '“Transformation”: performances, workshops and talks on the art of eurythmy.',
+      },
+      teachers2027: {
+        title: "World Teachers' Conference",
+        text: '“For Learning and for Work”: Waldorf teachers from around the world meet in Dornach.',
+      },
+      agm2027: {
+        title: 'Annual General Meeting of the General Anthroposophical Society',
+        text: "The members' meeting of the Society, with reports, elections and conversations about its future.",
+      },
+      mas2027: {
+        title: 'Annual Conference of the Mathematical-Astronomical Section',
+        text: '“What the Silence Asks of Us”.',
+      },
+      nursingHavelhoehe2027: {
+        title: 'First Nursing Symposium Havelhöhe',
+        text: '“Aus Überzeugung anders” (Different out of conviction): anthroposophic nursing in practice.',
+      },
+      paintingTherapy2027: {
+        title: 'Painting Therapy Conference',
+        text: '“Painting as Therapy of the Centre”: a week for painting therapists.',
+      },
+      medicalConference2027: {
+        title: 'International Annual Conference of the Medical Section',
+        text: '“Heart Development for the Future – Medicine between Karma and Technology”.',
+      },
+    },
+  },
+
+  privacy: {
+    title: 'Privacy policy',
+    lead: 'How this app handles your personal data. In short: it stores nothing about you on a server.',
+    updated: 'Last updated: {date}',
+    encryptionInactive:
+      "Encryption is not active yet, because the practice's key has not been added to the app. Until then, please do not write health details in your request.",
+    mapRevoke: 'Stop loading the map',
+    mapRevoked: 'The map will not load until you allow it again.',
+    publisherFallback: 'the publisher of this app',
+    contactLine: 'Contact for data protection questions:',
+    sections: {
+      controllerApp: {
+        title: 'Who is responsible',
+        text: 'This app is published by {publisher}, who is responsible for it under data protection law. The app does not collect or store personal data about its visitors.',
+      },
+      retentionApp: {
+        title: 'How long data is kept',
+        text: 'The app itself keeps no personal data. Settings saved in your browser stay there until you delete them. The hosting provider keeps server logs only for a short time.',
+      },
+      rightsApp: {
+        title: 'Your rights',
+        text: 'Under the GDPR and Swiss data protection law you have the right of access, correction, deletion and restriction of processing, the right to data portability and the right to object. Because the app stores no personal data about you, there is usually nothing to disclose. You can also complain to a data protection authority, for example the Commission for Personal Data Protection in Bulgaria or the Federal Data Protection and Information Commissioner in Switzerland.',
+      },
+      controller: {
+        title: 'Who is responsible',
+        text: 'The practice of {name} is responsible for the personal data you send it through this app. Contact for data protection questions: {email}.',
+      },
+      noServer: {
+        title: 'What the app does not do',
+        text: 'The app has no user accounts, no advertising or tracking cookies and no analytics, and it does not store your personal data on a server. The fonts are part of the app, so no data is sent to font services.',
+      },
+      booking: {
+        title: 'Appointment requests',
+        text: 'When you fill in the booking form, the app prepares a message with the details you enter: name, phone number, e-mail if you give it, the type of request, preferred days and time, and an optional note. The message only leaves your device when you send it yourself with the app you choose, such as e-mail, Telegram, WhatsApp, Viber or SMS. These services process it under their own privacy policies.',
+      },
+      encryption: {
+        title: 'Encryption',
+        text: "When the practice has added its encryption key, your request is encrypted on your own device with OpenPGP before it is sent. Only the practice's private key can decrypt it, so e-mail and messaging providers cannot read the content. The subject line of an e-mail is not encrypted, so the app puts no personal details in it. You can compare the key's fingerprint on the doctor's page with the one published on the doctor's website.",
+      },
+      purpose: {
+        title: 'Purpose and legal basis',
+        text: 'The practice uses your details only to arrange the appointment or course place you asked for. The legal basis is your consent and steps taken at your request before treatment (Art. 6(1)(a) and (b) and Art. 9(2)(a) and (h) GDPR; Swiss Federal Act on Data Protection). Doctors are bound by professional secrecy.',
+      },
+      device: {
+        title: 'Data on your device',
+        text: "Your language, colour theme, the questions you ticked on the Health page and your permission to load the map are saved in your browser. They never leave your device, and you can delete them at any time by clearing this site's data in your browser.",
+      },
+      chat: {
+        title: 'Chat and calls in the app',
+        text: "Chat and in-app calls are currently demonstrations. Messages stay only in your browser's memory and disappear when you close the page; no sound or video is transmitted.",
+      },
+      map: {
+        title: 'Map and location',
+        text: 'The map uses tiles from OpenStreetMap. They are loaded only after you allow it; your browser then contacts the servers of the OpenStreetMap Foundation, which receive your IP address. Near me uses your location only inside the app to sort the list; it is neither stored nor sent anywhere.',
+      },
+      hosting: {
+        title: 'Hosting',
+        text: 'The website is delivered by a hosting provider, which records technical access data such as IP address, date and time in server logs for security and keeps it only for a short time.',
+      },
+      retention: {
+        title: 'How long data is kept',
+        text: 'The app itself keeps nothing. The practice keeps your request only as long as needed to arrange the appointment, and medical records as long as the law requires.',
+      },
+      rights: {
+        title: 'Your rights',
+        text: 'You can ask the practice for access to your data and for correction, deletion or restriction of processing, receive your data in a portable format and withdraw your consent at any time. You can also complain to a data protection authority, for example the Commission for Personal Data Protection in Bulgaria or the Federal Data Protection and Information Commissioner in Switzerland.',
+      },
+      security: {
+        title: 'Security',
+        text: 'The app is delivered only over encrypted HTTPS connections, with strict security settings that allow no scripts from other websites.',
       },
     },
   },

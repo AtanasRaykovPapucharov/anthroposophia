@@ -26,6 +26,8 @@ export const TIMELINE = [
   { id: 'sekem', year: '1977', kind: 'world' },
   { id: 'university', year: '1982', kind: 'world' },
   { id: 'centenary', year: '2019', kind: 'world' },
+  { id: 'biodynamics100', year: '2024', kind: 'world' },
+  { id: 'steiner100', year: '2025', kind: 'world' },
 ]
 
 export const KIND_COLORS = {

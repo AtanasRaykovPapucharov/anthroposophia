@@ -6,7 +6,7 @@ import logo from '@/assets/logo.svg'
 
 const { t, list } = useContent()
 const settings = useSettingsStore()
-const version = '1.0.0'
+const version = '1.1.0'
 </script>
 
 <template>
@@ -54,6 +54,9 @@ const version = '1.0.0'
       <section class="reading">
         <h2>{{ t('about.disclaimerTitle') }}</h2>
         <p>{{ t('about.disclaimer') }}</p>
+        <p>
+          <router-link to="/privacy">{{ t('privacy.title') }}</router-link>
+        </p>
         <h2>{{ t('about.creditsTitle') }}</h2>
         <p>{{ t('about.credits') }}</p>
       </section>

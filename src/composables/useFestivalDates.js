@@ -72,3 +72,27 @@ export function daysUntil(date, from = new Date()) {
   const today = new Date(from.getFullYear(), from.getMonth(), from.getDate())
   return Math.round((date - today) / 864e5)
 }
+
+const midnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
+
+/**
+ * A festival *season* that is going on right now: the Holy Nights (24 December
+ * to 5 January, ending with Epiphany) or Advent (first Sunday of Advent to
+ * 23 December). Returns { id, until } or null.
+ */
+export function activeSeason(from = new Date()) {
+  const d = midnight(from)
+  const y = d.getFullYear()
+  if (d >= new Date(y, 11, 24)) return { id: 'holyNights', until: new Date(y + 1, 0, 5) }
+  if (d <= new Date(y, 0, 5)) return { id: 'holyNights', until: new Date(y, 0, 5) }
+  if (d >= firstAdvent(y) && d <= new Date(y, 11, 23)) {
+    return { id: 'advent', until: new Date(y, 11, 23) }
+  }
+  return null
+}
+
+/** The year whose festivals are most useful to show: next year once the Holy Nights begin. */
+export function festivalYear(from = new Date()) {
+  const d = midnight(from)
+  return d >= new Date(d.getFullYear(), 11, 24) ? d.getFullYear() + 1 : d.getFullYear()
+}

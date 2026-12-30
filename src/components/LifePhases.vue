@@ -26,7 +26,7 @@ const label = (p) => (p.to ? `${p.from}–${p.to}` : `${p.from}+`)
         <span class="phase-age">{{ label(p) }}</span>
         <span class="phase-title">{{ t(`ideas.phases.items.${p.id}.title`) }}</span>
         <q-icon
-          :name="open === p.id ? 'sym_r_expand_less' : 'sym_r_expand_more'"
+          :name="open === p.id ? 'sym_r_keyboard_arrow_up' : 'sym_r_keyboard_arrow_down'"
           class="phase-chevron"
         />
       </button>

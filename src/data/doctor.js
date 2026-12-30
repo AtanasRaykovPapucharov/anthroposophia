@@ -294,6 +294,14 @@ export const DOCTOR = {
     facebook: 'https://www.facebook.com/profile.php?id=100017810952725',
     mapUrl: '',
     bookingUrl: '',
+
+    // ---- Криптиране от край до край (OpenPGP) — вижте SECURITY.md ----
+    // Публичният ключ на кабинета (НИКОГА частния!) и неговият пръстов отпечатък.
+    // Отпечатъкът трябва да съвпада с публикувания на aetheomed.net, иначе
+    // приложението отказва да криптира с ключа.
+    // Public key of the practice (NEVER the private key) and its fingerprint.
+    pgpPublicKey: '',
+    pgpFingerprint: '',
   },
 
   // Групи и курсове. status: 'open' | 'waitlist' | 'full' | 'inquiry' (дати при запитване)

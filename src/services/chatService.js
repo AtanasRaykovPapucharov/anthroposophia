@@ -20,7 +20,12 @@
 //  in the current language (i18n key doctor.chat.replies.<intent>).
 // ============================================================================
 
-const uid = () => Math.random().toString(36).slice(2, 10)
+// cryptographically random IDs (Math.random is not suitable for anything security-related)
+const uid = () =>
+  globalThis.crypto?.randomUUID?.() ??
+  Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)), (b) =>
+    b.toString(16).padStart(2, '0'),
+  ).join('')
 
 // keywords in all five app languages (lower case)
 const INTENTS = [

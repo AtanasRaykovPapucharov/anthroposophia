@@ -6,6 +6,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { CENTERS, CATEGORIES } from '@/data/centers'
 import { useContent } from '@/composables/useContent'
+import { useMapConsent } from '@/composables/useMapConsent'
 
 const { t, locale, pick } = useContent()
 const $q = useQuasar()
@@ -172,6 +173,7 @@ function locate() {
     (pos) => {
       locating.value = false
       userPos.value = { lat: pos.coords.latitude, lng: pos.coords.longitude }
+      if (!map) return // map not allowed: the list is still sorted by distance
       if (userMarker) userMarker.remove()
       userMarker = L.circleMarker([userPos.value.lat, userPos.value.lng], {
         radius: 8,
@@ -199,8 +201,13 @@ function locate() {
   )
 }
 
-onMounted(async () => {
+// the map loads tiles from OpenStreetMap only after the person allows it
+const mapConsent = useMapConsent()
+
+async function initMap() {
+  if (map || !mapConsent.allowed.value) return
   await nextTick()
+  if (!mapEl.value) return
   map = L.map(mapEl.value, {
     zoomControl: false,
     worldCopyJump: true,
@@ -222,7 +229,14 @@ onMounted(async () => {
     map?.invalidateSize()
     fitVisible()
   }, 300)
-})
+}
+
+onMounted(initMap)
+
+function allowMap() {
+  mapConsent.allow()
+  initMap()
+}
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
@@ -289,7 +303,27 @@ watch(locale, () => renderMarkers())
       </div>
 
       <div class="map-grid">
-        <div ref="mapEl" class="map" role="region" :aria-label="t('map.title')" />
+        <div
+          v-if="mapConsent.allowed.value"
+          ref="mapEl"
+          class="map"
+          role="region"
+          :aria-label="t('map.title')"
+        />
+        <div v-else class="map map-consent">
+          <q-icon name="sym_r_map" size="44px" />
+          <h2 class="consent-title">{{ t('map.consent.title') }}</h2>
+          <p>{{ t('map.consent.text') }}</p>
+          <q-btn
+            unelevated
+            no-caps
+            color="primary"
+            icon="sym_r_check"
+            :label="t('map.consent.allow')"
+            @click="allowMap"
+          />
+          <router-link to="/privacy" class="small">{{ t('privacy.title') }}</router-link>
+        </div>
 
         <section class="results" aria-live="polite">
           <div class="results-head">
@@ -430,6 +464,33 @@ watch(locale, () => renderMarkers())
     position: sticky;
     top: 80px;
   }
+}
+
+.map-consent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 24px;
+  height: auto;
+  min-height: 320px;
+
+  p {
+    max-width: 46ch;
+    margin: 0 0 6px;
+    color: var(--app-muted);
+  }
+
+  .q-icon {
+    color: var(--app-muted);
+  }
+}
+
+.consent-title {
+  font-size: 1.4rem;
+  margin: 0;
 }
 
 .results-head {

@@ -1,12 +1,17 @@
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, defineAsyncComponent } from 'vue'
 import { useQuasar, copyToClipboard, LocalStorage } from 'quasar'
 import PageIntro from '@/components/PageIntro.vue'
 import SafetyNote from '@/components/SafetyNote.vue'
-import DoctorFeature from '@/components/DoctorFeature.vue'
+import { FEATURES } from '@/config'
 import { THERAPIES, EMERGENCY } from '@/data/health'
 import { LINKS } from '@/data/library'
 import { useContent } from '@/composables/useContent'
+
+// loaded only when the doctor module is switched on (src/config.js)
+const DoctorFeature = FEATURES.doctor
+  ? defineAsyncComponent(() => import('@/components/DoctorFeature.vue'))
+  : null
 
 const { t, list, pick } = useContent()
 const $q = useQuasar()
@@ -67,7 +72,7 @@ const findLinks = LINKS.filter((l) => ['medsection', 'ivaa'].includes(l.id))
 
       <SafetyNote />
 
-      <DoctorFeature variant="health" />
+      <DoctorFeature v-if="FEATURES.doctor" variant="health" />
 
       <section aria-labelledby="am-title" class="reading">
         <h2 id="am-title">{{ t('health.what.title') }}</h2>
@@ -84,7 +89,7 @@ const findLinks = LINKS.filter((l) => ['medsection', 'ivaa'].includes(l.id))
             :label="t(`health.therapies.${th.id}.title`)"
             :caption="t(`health.therapies.${th.id}.short`)"
             header-class="therapy-head"
-            expand-icon="sym_r_expand_more"
+            expand-icon="sym_r_keyboard_arrow_down"
             class="therapy"
           >
             <div class="therapy-body prose">{{ t(`health.therapies.${th.id}.text`) }}</div>

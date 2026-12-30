@@ -5,7 +5,7 @@ import quasarLangBg from 'quasar/lang/bg.js'
 import quasarLangRu from 'quasar/lang/ru.js'
 import quasarLangDe from 'quasar/lang/de-DE.js'
 import quasarLangJa from 'quasar/lang/ja.js'
-import { i18n, saveLocale, SUPPORTED_LOCALES } from '@/boot/i18n'
+import { i18n, saveLocale, SUPPORTED_LOCALES, loadLocaleMessages } from '@/boot/i18n'
 
 // Quasar's own language packs (labels inside built-in components)
 const quasarLangPacks = {
@@ -56,8 +56,11 @@ export const useSettingsStore = defineStore('settings', {
   },
 
   actions: {
-    setLocale(locale) {
+    async setLocale(locale) {
       if (!SUPPORTED_LOCALES.includes(locale)) return
+      // Japanese typefaces are large, so they are only loaded for Japanese
+      if (locale === 'ja') import('@/css/fonts-ja.js')
+      await loadLocaleMessages(locale)
       this.locale = locale
       i18n.global.locale.value = locale
       saveLocale(locale)

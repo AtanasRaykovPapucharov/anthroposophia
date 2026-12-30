@@ -10,9 +10,10 @@ export default {
     fields: 'Praxisfelder',
     health: 'Gesundheit',
     map: 'Karte',
-    festivals: 'Jahresfeste',
+    festivals: 'Feste & Tagungen',
     library: 'Bibliothek',
     about: 'Über die App',
+    privacy: 'Datenschutz',
     doctor: 'Termin bei Dr. Dokova',
     doctorShort: 'Termin',
     more: 'Mehr',
@@ -66,12 +67,17 @@ export default {
     ribbonMore: 'Die ganze Geschichte lesen',
     nextFestival: 'Das nächste Jahresfest',
     today: 'heute',
+    tomorrow: 'morgen',
+    nowUntil: 'jetzt, bis {date}',
+    nowFestival: 'Jetzt im Jahreslauf',
+    nextEvent: 'Nächste Tagung',
+    sayingAttributed: 'Rudolf Steiner zugeschrieben',
     inDays: 'in {n} Tagen',
     moreTitle: 'Mehr entdecken',
     more: {
       history: 'Von Steiners Geburt zur weltweiten Bewegung',
       fields: 'Erziehung, Medizin, Landwirtschaft, Künste und mehr',
-      festivals: 'Das Jahr als lebendiger Rhythmus',
+      festivals: 'Das Jahr als lebendiger Rhythmus und die Tagungen 2027',
       library: 'Grundlegende Bücher, verlässliche Links und ein Glossar',
     },
   },
@@ -337,6 +343,14 @@ export default {
         title: 'Hundert Jahre Waldorf',
         text: 'Das Jubiläum feiern mehr als tausend Waldorfschulen und fast zweitausend Kindergärten auf der ganzen Welt.',
       },
+      biodynamics100: {
+        title: 'Hundert Jahre Biodynamik',
+        text: 'Das Jubiläum des Landwirtschaftlichen Kurses wird weltweit gefeiert, von Koberwitz bis zum Goetheanum. Biodynamische Höfe arbeiten heute in mehr als 60 Ländern.',
+      },
+      steiner100: {
+        title: '100. Todestag Rudolf Steiners',
+        text: 'Tagungen und Ausstellungen weltweit, auch am Goetheanum und an der Harvard University, erinnern an Rudolf Steiners Tod vor hundert Jahren.',
+      },
     },
   },
 
@@ -350,7 +364,7 @@ export default {
       education: {
         title: 'Waldorfpädagogik',
         short: 'Schulen für Kopf, Herz und Hand',
-        text: 'Waldorf- oder Steinerschulen folgen den Stufen der kindlichen Entwicklung. Kleine Kinder lernen durch Spiel und Nachahmung; Schulkinder arbeiten morgens im Epochenunterricht und lernen neben den wissenschaftlichen Fächern Sprachen, Handwerk, Musik, Malen und Eurythmie. Noten werden oft durch schriftliche Zeugnisse ersetzt, und eine Klassenlehrkraft begleitet eine Klasse mehrere Jahre. Heute gibt es mehr als tausend Schulen und fast zweitausend Kindergärten in über siebzig Ländern.',
+        text: 'Waldorf- oder Steinerschulen folgen den Stufen der kindlichen Entwicklung. Kleine Kinder lernen durch Spiel und Nachahmung; Schulkinder arbeiten morgens im Epochenunterricht und lernen neben den wissenschaftlichen Fächern Sprachen, Handwerk, Musik, Malen und Eurythmie. Noten werden oft durch schriftliche Zeugnisse ersetzt, und eine Klassenlehrkraft begleitet eine Klasse mehrere Jahre. Laut Waldorf World List gibt es knapp 1100 Schulen in 64 Ländern und mehr als 1800 Kindergärten in über 70 Ländern.',
       },
       medicine: {
         title: 'Anthroposophische Medizin',
@@ -566,6 +580,11 @@ export default {
     locateFailed:
       'Ihr Standort wurde nicht gefunden. Erlauben Sie den Standortzugriff und versuchen Sie es erneut.',
     note: 'Die Positionen sind ungefähr, und die Liste ist eine Auswahl, kein vollständiges Verzeichnis. Bitte prüfen Sie Öffnungszeiten und Besucherhinweise vor der Reise auf der offiziellen Website.',
+    consent: {
+      title: 'Karte anzeigen?',
+      text: 'Die Karte wird von OpenStreetMap geladen; deren Server erhalten dabei Ihre IP-Adresse. Die Liste unten funktioniert auch ohne Karte.',
+      allow: 'Karte anzeigen',
+    },
     centers: {
       goetheanum:
         'Weltzentrum der Allgemeinen Anthroposophischen Gesellschaft und der Freien Hochschule für Geisteswissenschaft, mit großer Bühne und vielen Tagungen.',
@@ -623,6 +642,7 @@ export default {
     lead: 'In Waldorfschulen und anthroposophischen Gemeinschaften werden die christlichen Feste und die Jahreszeiten als lebendiger Rhythmus des Jahres gefeiert.',
     circleLabel: 'Das Jahr als Kreis mit den eingetragenen Festen',
     circleHint: 'Wählen Sie ein Fest auf dem Kreis. Die Linie zeigt den heutigen Tag.',
+    chooseYear: 'Jahr wählen',
     movable: 'Datum wechselt jedes Jahr',
     customs: 'Bräuche:',
     listTitle: 'Termine {year}',
@@ -847,6 +867,8 @@ export default {
     telegram: 'Telegram',
     website: 'Website',
     qualifications: 'Facharzttitel',
+    keyFingerprint: 'Fingerabdruck des Schlüssels',
+    keyVerify: 'Vergleichen Sie ihn mit dem auf aetheomed.net veröffentlichten Fingerabdruck.',
     method: {
       title: 'Arbeitsweise',
       suitable: 'Geeignet bei',
@@ -928,6 +950,19 @@ export default {
       copied: 'Anfrage kopiert. Fügen Sie sie in eine Nachricht an die Praxis ein.',
       telegramCopied:
         'Der Text ist kopiert. Fügen Sie ihn in den Telegram-Chat ein, der sich öffnet.',
+      subjectEncrypted: 'Verschlüsselte Terminanfrage',
+      pasteHint:
+        'Die verschlüsselte Anfrage wurde kopiert. Bitte fügen Sie sie hier ein oder hängen Sie die heruntergeladene Datei request.asc an und senden Sie die E-Mail.',
+      encryptFailed:
+        'Die Anfrage konnte nicht verschlüsselt werden. Bitte versuchen Sie es erneut.',
+      encryptedInfo:
+        'Ihre Anfrage wird auf diesem Gerät mit dem Schlüssel der Praxis verschlüsselt. Nur die Praxis kann sie lesen.',
+      encryptedReady: 'Verschlüsselt. Nur die Praxis kann diese Anfrage lesen.',
+      downloadAsc: 'Verschlüsselte Datei herunterladen',
+      encryptedNote:
+        'Der verschlüsselte Text ist auch kopiert, damit Sie ihn einfügen können, falls Ihre App ihn nicht anzeigt.',
+      preview: 'Ihre Anfrage',
+      previewEncrypted: 'Ihre Anfrage (wird nur verschlüsselt gesendet)',
       sentNote:
         'Ihre App öffnet sich mit der fertigen Nachricht. Tippen Sie dort auf Senden; die Praxis meldet sich zur Bestätigung.',
       noChannels:
@@ -1018,6 +1053,147 @@ export default {
       privacy: {
         q: 'Was geschieht mit meinen Daten?',
         a: 'Die App speichert oder sendet von sich aus nichts. Ihre Anfrage geht nur über das E-Mail- oder Messenger-Programm, das Sie wählen, und nur die Praxis erhält sie.',
+      },
+    },
+  },
+
+  events: {
+    title: 'Tagungen und Veranstaltungen',
+    lead: 'Internationale Treffen am Goetheanum und anderswo, wie von den Veranstaltern veröffentlicht. Die meisten stehen allen offen; meist ist eine Anmeldung nötig.',
+    empty: 'Zurzeit sind keine kommenden Veranstaltungen eingetragen.',
+    details: 'Programm und Anmeldung',
+    source:
+      'Termine nach Angaben der Veranstalter, geprüft am 30. Dezember 2026. Bitte vor der Reise auf der offiziellen Seite bestätigen.',
+    organisers: {
+      medical: 'Medizinische Sektion am Goetheanum',
+      agriculture: 'Sektion für Landwirtschaft',
+      performingArts: 'Sektion für Redende und Musizierende Künste',
+      pedagogical: 'Pädagogische Sektion',
+      society: 'Allgemeine Anthroposophische Gesellschaft',
+      mathAstro: 'Mathematisch-Astronomische Sektion',
+      havelhoehe: 'Gemeinschaftskrankenhaus Havelhöhe',
+      partner: 'Partner der Medizinischen Sektion',
+    },
+    places: {
+      goetheanum: 'Dornach, Schweiz',
+      havelhoehe: 'Berlin, Deutschland',
+      dornach: 'Dornach, Schweiz',
+      tba: 'Ort wird bekannt gegeben',
+    },
+    items: {
+      artsTherapy2027: {
+        title: 'Internationale Studientage für Anthroposophische Kunsttherapien',
+        text: '„Weisheit des Herzens“: das 27. Treffen der Kunsttherapeutinnen und -therapeuten, über das Reifen der Seele an den Schwellen des Lebens.',
+      },
+      agriStudyWeek2027: {
+        title: 'Intensivwoche',
+        text: '„Das Leben bewusst ergreifen“: eine Woche mit Studium und Wahrnehmungsübungen, die den Menschen in den Mittelpunkt der biodynamischen Landwirtschaft stellt.',
+      },
+      agriConference2027: {
+        title: 'Landwirtschaftliche Tagung',
+        text: '„Mit der Intelligenz des Lebendigen arbeiten“: biodynamische Praxis trifft Forschung zum Mikrobiom von Boden und Pflanze.',
+      },
+      eurythmy2027: {
+        title: 'Internationale Eurythmie-Tagung',
+        text: '„Transformation“: Aufführungen, Workshops und Vorträge zur Kunst der Eurythmie.',
+      },
+      teachers2027: {
+        title: 'Welt-Lehrerinnen- und Lehrertagung',
+        text: '„Für das Lernen und für die Arbeit“: Waldorflehrkräfte aus aller Welt treffen sich in Dornach.',
+      },
+      agm2027: {
+        title: 'Generalversammlung der Allgemeinen Anthroposophischen Gesellschaft',
+        text: 'Die Mitgliederversammlung mit Berichten, Wahlen und Gesprächen über die Zukunft der Gesellschaft.',
+      },
+      mas2027: {
+        title: 'Jahrestagung der Mathematisch-Astronomischen Sektion',
+        text: '„Was die Stille von uns fragt“.',
+      },
+      nursingHavelhoehe2027: {
+        title: 'Erstes Pflegesymposium Havelhöhe',
+        text: '„Aus Überzeugung anders“: anthroposophische Pflege in der Praxis.',
+      },
+      paintingTherapy2027: {
+        title: 'Maltherapie-Tagung',
+        text: '„Malen als Therapie der Mitte“: eine Woche für Maltherapeutinnen und -therapeuten.',
+      },
+      medicalConference2027: {
+        title: 'Internationale Jahreskonferenz der Medizinischen Sektion',
+        text: '„Herzentwicklung für die Zukunft – Medizin zwischen Karma und Technologie“.',
+      },
+    },
+  },
+
+  privacy: {
+    title: 'Datenschutzerklärung',
+    lead: 'Wie diese App mit Ihren personenbezogenen Daten umgeht. Kurz gesagt: Sie speichert nichts über Sie auf einem Server.',
+    updated: 'Zuletzt aktualisiert: {date}',
+    encryptionInactive:
+      'Die Verschlüsselung ist noch nicht aktiv, weil der Schlüssel der Praxis noch nicht in der App hinterlegt ist. Bitte schreiben Sie bis dahin keine Gesundheitsangaben in Ihre Anfrage.',
+    mapRevoke: 'Karte nicht mehr laden',
+    mapRevoked: 'Die Karte wird erst wieder geladen, wenn Sie es erneut erlauben.',
+    publisherFallback: 'die Herausgeberin bzw. der Herausgeber dieser App',
+    contactLine: 'Kontakt für Datenschutzfragen:',
+    sections: {
+      controllerApp: {
+        title: 'Verantwortliche Stelle',
+        text: 'Diese App wird herausgegeben von {publisher}; dort liegt die datenschutzrechtliche Verantwortung. Die App erhebt und speichert keine personenbezogenen Daten ihrer Besucherinnen und Besucher.',
+      },
+      retentionApp: {
+        title: 'Speicherdauer',
+        text: 'Die App selbst speichert keine personenbezogenen Daten. Einstellungen in Ihrem Browser bleiben dort, bis Sie sie löschen. Der Hosting-Anbieter bewahrt Server-Logs nur kurz auf.',
+      },
+      rightsApp: {
+        title: 'Ihre Rechte',
+        text: 'Nach DSGVO und schweizerischem Datenschutzgesetz haben Sie das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung, auf Datenübertragbarkeit und auf Widerspruch. Da die App keine personenbezogenen Daten über Sie speichert, gibt es in der Regel nichts herauszugeben. Sie können sich außerdem bei einer Datenschutzbehörde beschweren, etwa bei der bulgarischen Kommission für den Schutz personenbezogener Daten oder beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB).',
+      },
+      controller: {
+        title: 'Verantwortliche Stelle',
+        text: 'Verantwortlich für die personenbezogenen Daten, die Sie über diese App senden, ist die Praxis von {name}. Kontakt für Datenschutzfragen: {email}.',
+      },
+      noServer: {
+        title: 'Was die App nicht tut',
+        text: 'Die App hat keine Benutzerkonten, keine Werbe- oder Tracking-Cookies und keine Webanalyse und speichert Ihre personenbezogenen Daten nicht auf einem Server. Die Schriften sind Teil der App, daher werden keine Daten an Schriftdienste übermittelt.',
+      },
+      booking: {
+        title: 'Terminanfragen',
+        text: 'Wenn Sie das Formular ausfüllen, erstellt die App eine Nachricht mit Ihren Angaben: Name, Telefonnummer, E-Mail-Adresse, falls angegeben, Art der Anfrage, Wunschtage und -zeit sowie eine optionale Notiz. Die Nachricht verlässt Ihr Gerät erst, wenn Sie sie selbst mit der gewählten App senden, etwa per E-Mail, Telegram, WhatsApp, Viber oder SMS. Diese Dienste verarbeiten sie nach ihren eigenen Datenschutzbestimmungen.',
+      },
+      encryption: {
+        title: 'Verschlüsselung',
+        text: 'Sobald die Praxis ihren Schlüssel hinterlegt hat, wird Ihre Anfrage vor dem Senden auf Ihrem eigenen Gerät mit OpenPGP verschlüsselt. Nur der private Schlüssel der Praxis kann sie entschlüsseln, sodass E-Mail- und Messenger-Anbieter den Inhalt nicht lesen können. Der Betreff einer E-Mail wird nicht verschlüsselt, daher setzt die App dort keine persönlichen Angaben ein. Den Fingerabdruck des Schlüssels auf der Seite der Ärztin können Sie mit dem auf ihrer Website veröffentlichten vergleichen.',
+      },
+      purpose: {
+        title: 'Zweck und Rechtsgrundlage',
+        text: 'Die Praxis verwendet Ihre Angaben nur, um den gewünschten Termin oder Kursplatz zu vereinbaren. Rechtsgrundlage sind Ihre Einwilligung und vorvertragliche Maßnahmen auf Ihre Anfrage (Art. 6 Abs. 1 lit. a und b sowie Art. 9 Abs. 2 lit. a und h DSGVO; schweizerisches Datenschutzgesetz, DSG). Ärztinnen und Ärzte unterliegen der Schweigepflicht.',
+      },
+      device: {
+        title: 'Daten auf Ihrem Gerät',
+        text: 'Sprache, Farbschema, die auf der Seite Gesundheit angehakten Fragen und Ihre Erlaubnis zum Laden der Karte werden in Ihrem Browser gespeichert. Sie verlassen Ihr Gerät nie und lassen sich jederzeit löschen, indem Sie die Websitedaten im Browser entfernen.',
+      },
+      chat: {
+        title: 'Chat und Anrufe in der App',
+        text: 'Chat und Anrufe in der App sind derzeit Demonstrationen. Nachrichten bleiben nur im Speicher Ihres Browsers und verschwinden beim Schließen der Seite; Ton und Bild werden nicht übertragen.',
+      },
+      map: {
+        title: 'Karte und Standort',
+        text: 'Die Karte nutzt Kacheln von OpenStreetMap. Sie werden erst geladen, wenn Sie es erlauben; dann verbindet sich Ihr Browser mit den Servern der OpenStreetMap Foundation, die Ihre IP-Adresse erhalten. In meiner Nähe nutzt Ihren Standort nur innerhalb der App, um die Liste zu sortieren; er wird weder gespeichert noch weitergegeben.',
+      },
+      hosting: {
+        title: 'Hosting',
+        text: 'Die Website wird von einem Hosting-Anbieter ausgeliefert, der technische Zugriffsdaten wie IP-Adresse, Datum und Uhrzeit zur Sicherheit in Server-Logs erfasst und nur kurz aufbewahrt.',
+      },
+      retention: {
+        title: 'Speicherdauer',
+        text: 'Die App selbst speichert nichts. Die Praxis bewahrt Ihre Anfrage nur so lange auf, wie es für die Terminvereinbarung nötig ist, und medizinische Unterlagen so lange, wie es das Gesetz verlangt.',
+      },
+      rights: {
+        title: 'Ihre Rechte',
+        text: 'Sie können von der Praxis Auskunft über Ihre Daten sowie deren Berichtigung, Löschung oder Einschränkung der Verarbeitung verlangen, Ihre Daten in einem übertragbaren Format erhalten und Ihre Einwilligung jederzeit widerrufen. Außerdem können Sie sich bei einer Datenschutzbehörde beschweren, etwa bei der bulgarischen Kommission für den Schutz personenbezogener Daten oder beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB).',
+      },
+      security: {
+        title: 'Sicherheit',
+        text: 'Die App wird nur über verschlüsselte HTTPS-Verbindungen ausgeliefert, mit strengen Sicherheitseinstellungen, die keine Skripte fremder Websites zulassen.',
       },
     },
   },

@@ -11,7 +11,7 @@ export default defineConfig((ctx) => {
     // app boot file (/src/boot)
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
-    boot: ['i18n'],
+    boot: ['fonts', 'icons', 'i18n'],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
     css: ['app.scss'],
@@ -21,13 +21,13 @@ export default defineConfig((ctx) => {
       // 'ionicons-v4',
       // 'mdi-v7',
       // 'fontawesome-v7',
-      'material-symbols-rounded', // soft, rounded icons used across the app (sym_r_*)
+      // icons: Material Symbols Rounded as inline SVG (src/boot/icons.js), no web font
       // 'eva-icons',
       // 'themify',
       // 'line-awesome',
 
-      // 'roboto-font', // fonts are loaded from Google Fonts in index.html
-      'material-icons', // optional, you are not bound to it
+      // 'roboto-font', // fonts are self-hosted, see src/boot/fonts.js
+      // 'material-icons',
     ],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#build
@@ -103,7 +103,7 @@ export default defineConfig((ctx) => {
     framework: {
       config: {},
 
-      // iconSet: 'material-icons', // Quasar icon set
+      iconSet: 'svg-material-symbols-rounded', // Quasar's own icons as SVG too
       lang: 'en-US', // Quasar language pack (switched at runtime by the settings store)
 
       // For special cases outside of where the auto-import strategy can have an impact

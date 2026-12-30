@@ -20,7 +20,13 @@ export const CENTERS = [
   // Switzerland — the heart of the movement
   {
     id: 'goetheanum',
-    name: 'Goetheanum',
+    name: {
+      'en-US': 'Goetheanum',
+      bg: 'Гьотеанум',
+      ru: 'Гётеанум',
+      de: 'Goetheanum',
+      ja: 'ゲーテアヌム',
+    },
     place: { 'en-US': 'Dornach', bg: 'Дорнах', ru: 'Дорнах', de: 'Dornach', ja: 'ドルナッハ' },
     cc: 'CH',
     lat: 47.4865,
@@ -485,7 +491,7 @@ export const CENTERS = [
     lat: 35.6,
     lng: 139.17,
     cat: 'education',
-    since: 1987,
+    // began in Tokyo in 1987 and moved to Fujino later, so no founding year is shown here
   },
   {
     id: 'kyotanabe',

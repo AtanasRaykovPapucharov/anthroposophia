@@ -1,8 +1,8 @@
 import { defineBoot } from '#q-app'
 import { createI18n } from 'vue-i18n'
-import messages from '@/i18n'
+import { LOADERS } from '@/i18n'
 
-export const SUPPORTED_LOCALES = Object.keys(messages)
+export const SUPPORTED_LOCALES = Object.keys(LOADERS)
 export const DEFAULT_LOCALE = 'en-US'
 const STORAGE_KEY = 'anthroposophia-locale'
 
@@ -38,9 +38,23 @@ export const i18n = createI18n({
   legacy: false,
   locale: getInitialLocale(),
   fallbackLocale: 'en-US',
+  // every language has all keys (checked by scripts/check-i18n.mjs), so the fallback
+  // language is not downloaded up front
+  fallbackWarn: false,
+  missingWarn: import.meta.env.DEV,
   globalInjection: true,
-  messages,
+  messages: {},
 })
+
+const loaded = new Set()
+
+/** Downloads a language's messages once; resolves when they can be shown. */
+export async function loadLocaleMessages(locale) {
+  if (loaded.has(locale) || !LOADERS[locale]) return
+  const mod = await LOADERS[locale]()
+  i18n.global.setLocaleMessage(locale, mod.default)
+  loaded.add(locale)
+}
 
 export function saveLocale(locale) {
   try {
@@ -50,6 +64,7 @@ export function saveLocale(locale) {
   }
 }
 
-export default defineBoot(({ app }) => {
+export default defineBoot(async ({ app }) => {
+  await loadLocaleMessages(i18n.global.locale.value)
   app.use(i18n)
 })
