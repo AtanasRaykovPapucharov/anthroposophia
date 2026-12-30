@@ -214,7 +214,10 @@ async function initMap() {
     minZoom: 2,
   }).setView([40, 10], 3)
   L.control.zoom({ position: 'bottomright' }).addTo(map)
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  // OpenStreetMap's tile policy requires websites to send a referrer. The app sends none
+  // elsewhere (privacy), so the tiles send only the site's address — never the page path.
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    referrerPolicy: 'strict-origin-when-cross-origin',
     maxZoom: 18,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map)

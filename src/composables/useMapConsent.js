@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { FEATURES } from '@/config'
 
 // The map tiles come from OpenStreetMap's servers, which see the visitor's IP address.
 // They are only loaded after the person allows it; the choice is remembered on the device.
@@ -12,7 +13,8 @@ function read() {
   }
 }
 
-const allowed = ref(read())
+// without the consent step (src/config.js) the map is always allowed
+const allowed = ref(!FEATURES.mapConsent || read())
 
 export function useMapConsent() {
   function allow() {
@@ -25,7 +27,7 @@ export function useMapConsent() {
   }
 
   function revoke() {
-    allowed.value = false
+    allowed.value = !FEATURES.mapConsent
     try {
       localStorage.removeItem(KEY)
     } catch {

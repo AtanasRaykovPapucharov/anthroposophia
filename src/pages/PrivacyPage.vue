@@ -60,6 +60,9 @@ const updated = computed(() =>
   ),
 )
 
+// the map text depends on whether the map asks first (src/config.js)
+const textKey = (id) => (id === 'map' && !FEATURES.mapConsent ? 'mapDirect' : id)
+
 function revokeMap() {
   mapConsent.revoke()
   $q.notify({ message: t('privacy.mapRevoked'), icon: 'sym_r_check', color: 'positive' })
@@ -81,7 +84,7 @@ function revokeMap() {
 
       <section v-for="id in sections" :key="id" class="reading block" :aria-labelledby="`p-${id}`">
         <h2 :id="`p-${id}`">{{ t(`privacy.sections.${id}.title`) }}</h2>
-        <p>{{ t(`privacy.sections.${id}.text`, params) }}</p>
+        <p>{{ t(`privacy.sections.${textKey(id)}.text`, params) }}</p>
 
         <p v-if="id === 'controllerApp' && PUBLISHER.email">
           {{ t('privacy.contactLine') }}
@@ -93,7 +96,7 @@ function revokeMap() {
         </p>
 
         <q-btn
-          v-if="id === 'map' && mapConsent.allowed.value"
+          v-if="id === 'map' && FEATURES.mapConsent && mapConsent.allowed.value"
           outline
           no-caps
           icon="sym_r_map"

@@ -1165,6 +1165,10 @@ export default {
         title: 'Chat and calls in the app',
         text: "Chat and in-app calls are currently demonstrations. Messages stay only in your browser's memory and disappear when you close the page; no sound or video is transmitted.",
       },
+      mapDirect: {
+        title: 'Map and location',
+        text: 'The map page shows tiles from OpenStreetMap. To load them, your browser contacts the servers of the OpenStreetMap Foundation, which receive your IP address and the address of this website (not the page you are on). This is necessary to show the map, a legitimate interest under Art. 6(1)(f) GDPR. Near me uses your location only inside the app to sort the list; it is neither stored nor sent anywhere.',
+      },
       map: {
         title: 'Map and location',
         text: 'The map uses tiles from OpenStreetMap. They are loaded only after you allow it; your browser then contacts the servers of the OpenStreetMap Foundation, which receive your IP address. Near me uses your location only inside the app to sort the list; it is neither stored nor sent anywhere.',

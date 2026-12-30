@@ -1175,6 +1175,10 @@ export default {
         title: 'Chat und Anrufe in der App',
         text: 'Chat und Anrufe in der App sind derzeit Demonstrationen. Nachrichten bleiben nur im Speicher Ihres Browsers und verschwinden beim Schließen der Seite; Ton und Bild werden nicht übertragen.',
       },
+      mapDirect: {
+        title: 'Karte und Standort',
+        text: 'Die Kartenseite zeigt Kacheln von OpenStreetMap. Um sie zu laden, verbindet sich Ihr Browser mit den Servern der OpenStreetMap Foundation, die Ihre IP-Adresse und die Adresse dieser Website erhalten (nicht die Seite, auf der Sie sich befinden). Das ist für die Anzeige der Karte nötig – ein berechtigtes Interesse nach Art. 6 Abs. 1 lit. f DSGVO. In meiner Nähe nutzt Ihren Standort nur innerhalb der App, um die Liste zu sortieren; er wird weder gespeichert noch weitergegeben.',
+      },
       map: {
         title: 'Karte und Standort',
         text: 'Die Karte nutzt Kacheln von OpenStreetMap. Sie werden erst geladen, wenn Sie es erlauben; dann verbindet sich Ihr Browser mit den Servern der OpenStreetMap Foundation, die Ihre IP-Adresse erhalten. In meiner Nähe nutzt Ihren Standort nur innerhalb der App, um die Liste zu sortieren; er wird weder gespeichert noch weitergegeben.',
